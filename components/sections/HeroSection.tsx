@@ -1,14 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, X } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogContent,
+  DialogTrigger,
   DialogTitle,
 } from "@/components/ui/dialog";
 
@@ -22,8 +23,10 @@ import {
 
 const HeroSection = () => {
   const [isAvatarOpen, setIsAvatarOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   return (
+    <Dialog open={isAvatarOpen} onOpenChange={setIsAvatarOpen}>
     <section className="relative isolate flex h-[100svh] min-h-[680px] overflow-hidden pt-24 sm:pt-28">
       {/* Main content */}
       <div className="container relative z-10 flex flex-1 flex-col px-4">
@@ -67,21 +70,22 @@ const HeroSection = () => {
         <div className="absolute bottom-0 left-1/2 z-10 h-[clamp(230px,30vw,380px)] w-[clamp(460px,60vw,760px)] -translate-x-1/2 rounded-t-[999px] bg-primary/65" />
 
         {/* Profile image */}
-        <button
-          type="button"
-          onClick={() => setIsAvatarOpen(true)}
-          aria-label="Open profile photo"
-          className="group pointer-events-auto absolute bottom-0 left-1/2 z-20 h-[min(69svh,680px)] w-[clamp(270px,32vw,480px)] -translate-x-1/2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-        >
-          <Image
-            src={avatar.src}
-            alt={avatar.alt}
-            fill
-            priority
-            sizes="(min-width: 1024px) 480px, 80vw"
-            className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.02]"
-          />
-        </button>
+        <DialogTrigger asChild>
+          <button
+            type="button"
+            aria-label="Open profile photo"
+            className="group pointer-events-auto absolute bottom-0 left-1/2 z-20 h-[min(69svh,680px)] w-[clamp(270px,32vw,480px)] -translate-x-1/2 cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          >
+            <Image
+              src={avatar.src}
+              alt={avatar.alt}
+              fill
+              priority
+              sizes="(min-width: 1024px) 480px, 80vw"
+              className="object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </button>
+        </DialogTrigger>
       </motion.div>
 
       {/* CTA Buttons */}
@@ -140,22 +144,48 @@ const HeroSection = () => {
       </motion.div>
 
       {/* Avatar Dialog */}
-      <Dialog open={isAvatarOpen} onOpenChange={setIsAvatarOpen}>
-        <DialogContent className="max-w-xs border-border bg-background p-0 shadow-lg lg:max-w-2xl">
-          <DialogTitle className="sr-only">
-            {avatar.dialogTitle}
-          </DialogTitle>
+      <DialogPrimitive.Portal>
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+        >
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm" />
+        </motion.div>
+        <DialogPrimitive.Content
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) setIsAvatarOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex h-[100dvh] w-screen items-end justify-center overflow-hidden bg-transparent outline-none"
+        >
+          <DialogTitle className="sr-only">{avatar.dialogTitle}</DialogTitle>
 
-          <div className="relative aspect-square w-full">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: "easeOut" }}
+            onPointerDown={(event) => event.stopPropagation()}
+            className="relative flex h-full max-w-full items-end justify-center"
+          >
+            <div className="absolute bottom-[12%] left-1/2 h-1/3 w-2/3 -translate-x-1/2 rounded-full bg-primary/10 blur-[90px] dark:bg-white/10" />
             <Image
               src={avatar.src}
               alt={avatar.fullAlt}
-              fill
-              className="rounded-md object-cover"
+              width={1024}
+              height={1417}
+              priority
+              className="relative h-auto w-auto max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)] max-w-full object-contain object-bottom"
             />
-          </div>
-        </DialogContent>
-      </Dialog>
+          </motion.div>
+
+          <DialogPrimitive.Close
+            aria-label="Close profile photo"
+            className="fixed right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X className="h-5 w-5" />
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
 
       {/* Scroll Indicator */}
       <a
@@ -181,6 +211,7 @@ const HeroSection = () => {
         <ArrowDown className="h-4 w-4" />
       </a>
     </section>
+    </Dialog>
   );
 };
 
