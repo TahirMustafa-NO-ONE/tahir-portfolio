@@ -27,17 +27,19 @@ const NavPill = ({
   isActive,
   onNavClick,
   indicatorId,
+  mobile = false,
 }: {
   link: (typeof navLinks)[number];
   isActive: boolean;
   onNavClick: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
   indicatorId: string;
+  mobile?: boolean;
 }) => (
   <motion.a
     href={link.href}
     onClick={(e) => onNavClick(e, link.href)}
     whileHover={{ y: -1 }}
-    className={`relative whitespace-nowrap rounded-full px-10 py-3 text-base font-medium transition-colors duration-300 ${isActive
+    className={`relative whitespace-nowrap rounded-full font-medium transition-colors duration-300 ${mobile ? "block w-fit px-4 py-2 text-base" : "px-3 py-3 text-sm xl:px-5 xl:text-base 2xl:px-10"} ${isActive
       ? "text-primary-foreground"
       : "text-background/70 hover:bg-background/10 hover:text-background"
       }`}
@@ -123,6 +125,7 @@ const Navbar = () => {
       {/* Desktop */}
       <div className="relative">
       <nav className="container relative hidden items-center justify-center lg:flex">
+        <div className="mx-14 w-fit 2xl:mx-0">
         <LayoutGroup id="desktop-navigation">
           <div
             className={`grid min-h-[76px] grid-cols-7 items-center rounded-full bg-foreground px-3 py-3 text-background transition-shadow ${scrolled
@@ -206,11 +209,12 @@ const Navbar = () => {
             </div>
           </div>
         </LayoutGroup>
+        </div>
 
         
       </nav>
       {/* Theme Toggle */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2">
+        <div className="absolute right-4 top-1/2 hidden -translate-y-1/2 lg:block">
           <ThemeToggle />
         </div>
       </div>
@@ -221,7 +225,7 @@ const Navbar = () => {
           href="#"
           onClick={handleLogoClick}
           aria-label="Back to top"
-          className="flex items-center rounded-full bg-foreground px-3 py-2 text-background"
+          className="flex items-center rounded-full"
         >
           <Logo markSize="h-6 w-6 text-[10px]" textSize="text-sm" />
         </a>
@@ -230,7 +234,7 @@ const Navbar = () => {
           <ThemeToggle />
           <Button
             variant="outline"
-            className="h-10 w-10 rounded-full border-none bg-foreground p-0 text-background hover:bg-foreground/90"
+            className="h-10 w-10 rounded-full border-none bg-foreground p-0 text-background hover:bg-foreground/90 hover:text-background"
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
@@ -255,7 +259,7 @@ const Navbar = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.05 }}
                 >
-                  <NavPill link={link} isActive={activeHref === link.href} onNavClick={handleNavClick} indicatorId="mobile-active-link" />
+                  <NavPill link={link} isActive={activeHref === link.href} onNavClick={handleNavClick} indicatorId="mobile-active-link" mobile />
                 </motion.li>
               ))}
             </ul>
